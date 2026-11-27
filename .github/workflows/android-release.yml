@@ -39,6 +39,8 @@ jobs:
         working-directory: android/go
         run: |
           go get gvisor.dev/gvisor@latest
+          go get -tool golang.org/x/mobile/cmd/gobind
+          go get golang.org/x/mobile/bind
           go mod tidy
 
       - name: Build TUN core (AAR)
