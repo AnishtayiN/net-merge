@@ -52,7 +52,7 @@ func Start(tunFd int, socksPort int) string {
 		MTU: 1500,
 	})
 	if err != nil {
-		return "tun endpoint: " + err.String()
+		return "tun endpoint: " + err.Error()
 	}
 
 	s := stack.New(stack.Options{
@@ -81,9 +81,8 @@ func Start(tunFd int, socksPort int) string {
 	}
 	v6 := tcpip.ProtocolAddress{
 		Protocol: ipv6.ProtocolNumber,
-		AddressWithPrefix: tcpip.AddrFrom6([16]byte{
-			0xfd, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2,
-		}).WithPrefix(),
+		AddressWithPrefix: tcpip.AddrFromSlice(
+			net.ParseIP("fd00::2").To16()).WithPrefix(),
 	}
 	if tcpipErr := s.AddProtocolAddress(1, v6, stack.AddressProperties{}); tcpipErr != nil {
 		return "v6 addr: " + tcpipErr.String()
@@ -164,16 +163,17 @@ func relayTCP(appConn net.Conn, target string) {
 
 // ---------------- UDP ----------------
 
-func handleUDP(r *udp.ForwarderRequest) {
+func handleUDP(r *udp.ForwarderRequest) bool {
 	id := r.ID()
 	var wq waiter.Queue
 	ep, err := r.CreateEndpoint(&wq)
 	if err != nil {
-		return
+		return false
 	}
-	conn := gonet.NewUDPConn(netStack, &wq, ep)
+	conn := gonet.NewUDPConn(&wq, ep)
 	target := net.JoinHostPort(id.LocalAddress.String(), fmt.Sprint(id.LocalPort))
 	go relayUDP(conn, target)
+	return true
 }
 
 type udpAssoc struct {
