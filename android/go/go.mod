@@ -1,6 +1,6 @@
 module netmerge/netcore
 
-go 1.22
+go 1.25
 
 require gvisor.dev/gvisor v0.0.0-20251108002617-cd0901c24964
 
