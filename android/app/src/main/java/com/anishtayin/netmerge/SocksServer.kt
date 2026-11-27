@@ -245,7 +245,8 @@ class SocksServer(
     ) {
         val relay = DatagramSocket(0, InetAddress.getByName("127.0.0.1"))
         val sessions = ConcurrentHashMap<String, UdpSession>()
-        @Volatile var clientAddr: InetSocketAddress? = null
+        val clientAddrRef =
+            java.util.concurrent.atomic.AtomicReference<InetSocketAddress?>(null)
 
         val cleanup: () -> Unit = {
             runCatching { relay.close() }
@@ -272,14 +273,14 @@ class SocksServer(
                 try {
                     val packet = DatagramPacket(buf, buf.size)
                     relay.receive(packet)
-                    clientAddr = InetSocketAddress(packet.address, packet.port)
+                    clientAddrRef.set(InetSocketAddress(packet.address, packet.port))
                     val parsed = parseUdpPacket(packet.data, packet.length) ?: continue
                     val (target, payloadOff, payloadLen) = parsed
                     val key = target.host + ":" + target.port
                     var session = sessions[key]
                     if (session == null) {
                         session = openUdpSession(target, relay) {
-                            clientAddr
+                            clientAddrRef.get()
                         } ?: continue
                         sessions[key] = session
                     }
