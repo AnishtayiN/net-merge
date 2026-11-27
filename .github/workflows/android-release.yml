@@ -36,7 +36,7 @@ jobs:
       - name: Resolve Go dependencies
         working-directory: android/go
         run: |
-          go get gvisor.dev/gvisor@latest
+          go get gvisor.dev/gvisor@release-20251110.0
           go get -tool golang.org/x/mobile/cmd/gobind
           go get golang.org/x/mobile/bind
           go mod tidy
