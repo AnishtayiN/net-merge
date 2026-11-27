@@ -67,7 +67,7 @@ jobs:
           chmod +x ./gradlew
           ./gradlew :app:assembleRelease --no-daemon --stacktrace
         env:
-          KEYSTORE_FILE: ci-release.jks
+          KEYSTORE_FILE: ${{ github.workspace }}/android/ci-release.jks
           KEYSTORE_PASSWORD: ci-password
           KEY_ALIAS: netmerge
           KEY_PASSWORD: ci-password
