@@ -43,6 +43,7 @@ jobs:
       - name: Build TUN core (AAR)
         working-directory: android/go
         run: |
+          mkdir -p ../app/libs
           gomobile bind -target=android/arm64 -androidapi 26 -o ../app/libs/netcore.aar .
           ls -la ../app/libs/
 
